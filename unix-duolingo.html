@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TermiLingo – Learn UNIX Commands (Linux & macOS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --blue: #1cb0f6;
+      --blue-dark: #1899d6;
+      --red: #ff4b4b;
+      --orange: #ff9600;
+      --purple: #ce82ff;
+      --gray: #e5e5e5;
+      --dark: #3c3c3c;
+      --light: #f7f7f7;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: linear-gradient(180deg, #ddf4ff 0%, #f7f7f7 40%);
+      min-height: 100vh;
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 2px solid var(--gray);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      background: var(--green);
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.95rem;
+    }
+
+    .hearts { color: var(--red); }
+    .xp { color: var(--orange); }
+    .streak { color: var(--orange); }
+
+    .platform-badge {
+      background: #e8f7fe;
+      color: var(--blue);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .platform-badge:hover { border-color: var(--blue); }
+
+    .screen {
+      display: none;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== PLATFORM SELECT ===== */
+    .platform-select {
+      text-align: center;
+      padding: 50px 10px 30px;
+    }
+    .platform-select h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .platform-select p {
+      color: #777;
+      font-size: 1.1rem;
+      margin-bottom: 36px;
+    }
+    .platform-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .platform-card {
+      background: white;
+      border: 3px solid var(--gray);
+      border-radius: 24px;
+      padding: 32px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .platform-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    .platform-card.selected {
+      border-color: var(--green);
+      background: #f0fff0;
+      box-shadow: 0 0 0 4px rgba(88,204,2,0.2);
+    }
+    .platform-card .icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+    }
+    .platform-card h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .platform-card p {
+      font-size: 0.95rem;
+      color: #888;
+      margin: 0;
+    }
+
+    /* ===== HOME ===== */
+    .hero {
+      text-align: center;
+      padding: 30px 0 24px;
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: #777;
+      margin-bottom: 20px;
+    }
+    .mascot {
+      font-size: 4.5rem;
+      margin-bottom: 12px;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary { background: var(--blue); color: white; }
+    .btn-secondary:hover { background: var(--blue-dark); }
+    .btn-outline {
+      background: white;
+      color: var(--blue);
+      border: 2px solid var(--blue);
+      box-shadow: 0 4px 0 var(--blue);
+    }
+    .btn-outline:hover { background: #e8f7fe; }
+    .btn-outline:active { box-shadow: 0 1px 0 var(--blue); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .units { display: grid; gap: 14px; margin-top: 16px; }
+
+    .unit-card {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      border: 2px solid var(--gray);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .unit-card:hover {
+      border-color: var(--green);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(88, 204, 2, 0.15);
+    }
+    .unit-card.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .unit-card.locked:hover {
+      border-color: var(--gray);
+      transform: none;
+      box-shadow: none;
+    }
+    .unit-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+    .unit-info h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .unit-info p { color: #888; font-size: 0.9rem; }
+    .unit-progress {
+      margin-top: 7px;
+      height: 7px;
+      background: var(--gray);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .unit-progress-bar {
+      height: 100%;
+      background: var(--green);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+    .crown {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 1.3rem;
+    }
+
+    /* ===== LESSON ===== */
+    .lesson-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 13px;
+      background: var(--gray);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 10px;
+      transition: width 0.35s ease;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #aaa;
+      line-height: 1;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 22px;
+      padding: 26px 22px;
+      border: 2px solid var(--gray);
+      margin-bottom: 24px;
+      min-height: 260px;
+    }
+    .question-type {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #999;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+    .terminal-preview {
+      background: #1e1e1e;
+      color: #00ff9c;
+      font-family: 'Courier New', monospace;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+    .terminal-preview .prompt { color: #7ec8ff; }
+
+    .options { display: grid; gap: 11px; }
+    .option {
+      background: white;
+      border: 2px solid var(--gray);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .option:hover { border-color: var(--blue); background: #e8f7fe; }
+    .option.selected {
+      border-color: var(--blue);
+      background: #e8f7fe;
+      box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.25);
+    }
+    .option.correct { border-color: var(--green); background: #d7ffb8; }
+    .option.wrong { border-color: var(--red); background: #ffdfe0; }
+
+    .type-area { margin-top: 6px; }
+    .type-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      font-family: 'Courier New', monospace;
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .type-input:focus { border-color: var(--blue); }
+    .type-input.correct { border-color: var(--green); background: #d7ffb8; }
+    .type-input.wrong { border-color: var(--red); background: #ffdfe0; }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    .match-item {
+      padding: 13px;
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: white;
+      font-size: 0.95rem;
+    }
+    .match-item:hover { border-color: var(--blue); }
+    .match-item.selected { border-color: var(--blue); background: #e8f7fe; }
+    .match-item.matched { border-color: var(--green); background: #d7ffb8; opacity: 0.7; pointer-events: none; }
+    .match-item.wrong-temp { border-color: var(--red); background: #ffdfe0; }
+
+    .lesson-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 2px solid var(--gray);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      gap: 12px;
+    }
+    .lesson-footer .left-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+    .feedback { font-weight: 700; font-size: 1.05rem; }
+    .feedback.correct { color: var(--green); }
+    .feedback.wrong { color: var(--red); }
+
+    .results { text-align: center; padding: 40px 0; }
+    .results .mascot { font-size: 4.2rem; }
+    .results h2 { font-size: 1.9rem; font-weight: 800; margin: 10px 0 6px; }
+    .results p { color: #666; font-size: 1.05rem; margin-bottom: 22px; }
+    .xp-gained {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff4e0;
+      color: var(--orange);
+      font-weight: 800;
+      font-size: 1.3rem;
+      padding: 11px 22px;
+      border-radius: 50px;
+      margin-bottom: 26px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 22px;
+      padding: 30px 26px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      animation: pop 0.25s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .modal p { color: #666; margin-bottom: 22px; }
+
+    .tip-box {
+      background: #e8f7fe;
+      border-left: 4px solid var(--blue);
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 14px;
+      font-size: 0.92rem;
+      color: #333;
+    }
+
+    .help-box {
+      background: #fff8e6;
+      border-left: 4px solid var(--orange);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: #333;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .help-box strong { color: var(--orange); }
+
+    .btn-help {
+      background: white;
+      color: var(--orange);
+      border: 2px solid var(--orange);
+      box-shadow: 0 3px 0 var(--orange);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+    }
+    .btn-help:hover { background: #fff8e6; }
+    .btn-help:active { box-shadow: 0 1px 0 var(--orange); }
+    .btn-help:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .platform-note {
+      display: inline-block;
+      background: #fff4e0;
+      color: #b36b00;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* ===== LOGIN ===== */
+    .login-box {
+      max-width: 400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      padding: 36px 28px;
+      border: 2px solid var(--gray);
+      text-align: center;
+    }
+    .login-box h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .login-box .subtitle {
+      color: #777;
+      margin-bottom: 28px;
+      font-size: 1rem;
+    }
+    .login-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border: 2px solid var(--gray);
+      border-radius: 14px;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .login-input:focus { border-color: var(--blue); }
+    .login-error {
+      color: var(--red);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .user-email {
+      font-size: 0.8rem;
+      color: #666;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .user-email:hover { color: var(--blue); }
+
+    @media (max-width: 520px) {
+      .platform-cards { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.8rem; }
+      .stats { gap: 10px; font-size: 0.85rem; }
+      .match-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span>⌘</span> TermiLingo
+    </div>
+    <div class="stats">
+      <div class="user-email" id="user-email" onclick="logout()" title="Click to logout" style="display:none;"></div>
+      <div class="platform-badge" id="platform-badge" onclick="showPlatformSelect()" title="Change platform" style="display:none;">🐧 Linux</div>
+      <div class="stat hearts" title="Hearts">❤️ <span id="hearts">5</span></div>
+      <div class="stat xp" title="XP">⚡ <span id="xp">0</span></div>
+      <div class="stat streak" title="Streak">🔥 <span id="streak">0</span></div>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login" class="screen active">
+    <div class="platform-select">
+      <div class="mascot">🔐</div>
+      <div class="login-box">
+        <h1>Welcome to TermiLingo</h1>
+        <p class="subtitle">Sign in with your email to save progress</p>
+        <div class="login-error" id="login-error">Please enter a valid email address</div>
+        <input type="email" class="login-input" id="email-input" placeholder="you@example.com" autocomplete="email" />
+        <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">Continue with Email</button>
+        <p style="margin-top:18px; font-size:0.85rem; color:#999;">
+          No password needed — progress is saved in this browser.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLATFORM SELECT SCREEN -->
+  <div id="platform" class="screen">
+    <div class="platform-select">
+      <div class="mascot">🐧🍎</div>
+      <h1>Choose Your Platform</h1>
+      <p>Most commands are the same, but a few differ between Linux and macOS.</p>
+
+      <div class="platform-cards">
+        <div class="platform-card" id="card-linux" onclick="selectPlatform('linux')">
+          <div class="icon">🐧</div>
+          <h3>Linux</h3>
+          <p>Ubuntu, Fedora, Debian,<br>Arch & more</p>
+        </div>
+        <div class="platform-card" id="card-mac" onclick="selectPlatform('mac')">
+          <div class="icon">🍎</div>
+          <h3>macOS</h3>
+          <p>MacBook, iMac,<br>Mac mini & more</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 36px;">
+        <button class="btn btn-primary" id="continue-platform" onclick="confirmPlatform()" disabled>
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="home" class="screen">
+    <div class="hero">
+      <div class="mascot" id="home-mascot">🐧</div>
+      <h1>Learn Terminal Commands</h1>
+      <p id="home-subtitle">Master the Linux terminal the fun way!</p>
+    </div>
+    <div class="units" id="units-list"></div>
+  </div>
+
+  <!-- LESSON SCREEN -->
+  <div id="lesson" class="screen">
+    <div class="lesson-header">
+      <button class="close-btn" onclick="quitLesson()" title="Quit">✕</button>
+      <div class="progress-track">
+        <div class="progress-fill" id="lesson-progress" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="question-card" id="question-area"></div>
+    <div class="lesson-footer">
+      <div class="left-actions">
+        <button class="btn btn-help" id="help-btn" onclick="showHelp()">Help</button>
+        <div class="feedback" id="feedback"></div>
+      </div>
+      <button class="btn btn-primary" id="check-btn" onclick="checkAnswer()" disabled>Check</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="results" class="screen">
+    <div class="results">
+      <div class="mascot" id="result-mascot">🎉</div>
+      <h2 id="result-title">Lesson Complete!</h2>
+      <p id="result-msg">Great job learning those commands.</p>
+      <div class="xp-gained">⚡ +<span id="xp-earned">0</span> XP</div>
+      <br />
+      <button class="btn btn-primary" onclick="backToHome()">Continue</button>
+    </div>
+  </div>
+
+  <!-- OUT OF HEARTS -->
+  <div class="overlay" id="no-hearts">
+    <div class="modal">
+      <div style="font-size: 3rem; margin-bottom: 8px;">💔</div>
+      <h3>Out of Hearts!</h3>
+      <p>Practice more carefully next time. Hearts refill when you come back.</p>
+      <button class="btn btn-primary" onclick="refillHearts()">Refill Hearts</button>
+    </div>
+  </div>
+
+  <script>
+    // ========== PLATFORM-SPECIFIC DATA ==========
+    const platformData = {
+      linux: {
+        name: "Linux",
+        icon: "🐧",
+        badge: "🐧 Linux",
+        homeTitle: "Master the Linux terminal the fun way!"
+      },
+      mac: {
+        name: "macOS",
+        icon: "🍎",
+        badge: "🍎 macOS",
+        homeTitle: "Master the macOS terminal the fun way!"
+      }
+    };
+
+    // Shared units
+    const baseUnits = [
+      { id: 0, title: "The Basics", desc: "pwd, ls, clear, whoami, date, history", icon: "📂", color: "#58cc02" },
+      { id: 1, title: "Moving Around", desc: "cd, ~, .., -, absolute & relative paths", icon: "🧭", color: "#1cb0f6" },
+      { id: 2, title: "Files & Folders", desc: "mkdir, touch, rm, rmdir, file", icon: "📁", color: "#ff9600" },
+      { id: 3, title: "Viewing Content", desc: "cat, less, more, head, tail, echo, wc", icon: "👀", color: "#ce82ff" },
+      { id: 4, title: "Copy & Move", desc: "cp, mv, renaming, wildcards", icon: "📦", color: "#ff4b4b" },
+      { id: 5, title: "Permissions", desc: "chmod, chown, ls -l, umask", icon: "🔒", color: "#2b70c9" },
+      { id: 6, title: "Searching", desc: "grep, find, locate, which, whereis", icon: "🔍", color: "#ff6b6b" },
+      { id: 7, title: "Pipes & Redirects", desc: "|, >, >>, <, 2>, tee", icon: "🔗", color: "#20c997" },
+      { id: 8, title: "Processes", desc: "ps, top, kill, jobs, bg, fg, nohup", icon: "⚙️", color: "#845ef7" },
+      { id: 9, title: "Text Tools", desc: "sort, uniq, cut, tr, sed basics", icon: "✂️", color: "#e64980" },
+      { id: 10, title: "Compression", desc: "tar, gzip, zip, unzip", icon: "📚", color: "#15aabf" },
+      { id: 11, title: "Networking", desc: "ping, curl, wget, ssh, scp", icon: "🌐", color: "#5c7cfa" },
+      { id: 12, title: "Environment", desc: "export, env, alias, $PATH, source", icon: "🌱", color: "#82c91e" },
+      { id: 13, title: "Platform Extras", desc: "Open files, packages & more", icon: "⚡", color: "#ce82ff" }
+    ];
+
+    // Questions – shared + platform-specific
+    // Each question can have: tip (shown after answer), help (gentle nudge without giving the answer)
+    const sharedQuestions = {
+      0: [ // Basics
+        { type: "mc", q: "Which command prints the current working directory?", options: ["ls", "pwd", "cd", "dir"], answer: "pwd", tip: "pwd = Print Working Directory", help: "Think about the words: you want to <strong>print</strong> where you are currently <strong>working</strong>." },
+        { type: "type", q: "Type the command that lists files and folders in the current directory.", answer: "ls", tip: "ls is short for 'list'", help: "A short command that means <strong>list</strong>. Only two letters." },
+        { type: "mc", q: "What does the command `clear` do?", options: ["Deletes all files", "Clears the terminal screen", "Closes the terminal", "Shows hidden files"], answer: "Clears the terminal screen", tip: "It just cleans the visual clutter — nothing is deleted.", help: "What does the English word 'clear' mean for a messy desk?" },
+        { type: "type", q: "Type the command that shows your username.", answer: "whoami", tip: "Literally asks 'who am I?'", help: "A short question the computer asks about your identity, written as one word." },
+        { type: "mc", q: "Which flag shows hidden files with `ls`?", options: ["ls -a", "ls -h", "ls -l", "ls -r"], answer: "ls -a", tip: "-a stands for 'all' (including dotfiles)", help: "Hidden files start with a dot. You need a flag that means <strong>all</strong>." },
+        { type: "type", q: "Type the command that shows the current date and time.", answer: "date", tip: "Simply type date", help: "The command name is the everyday English word for the calendar information you want." },
+        { type: "mc", q: "Which command shows your previously typed commands?", options: ["log", "history", "past", "cmds"], answer: "history", tip: "history lists recent shell commands; !n re-runs number n", help: "It is the normal English word for a record of past events." },
+        { type: "type", q: "Type the command to list files with detailed info (permissions, size, date).", answer: "ls -l", tip: "-l = long format", help: "Use ls plus the flag that means long listing." },
+        { type: "mc", q: "What does `ls -lh` do?", options: ["Shows hidden files in human size", "Long listing with human-readable sizes", "Lists only large files", "Shows help for ls"], answer: "Long listing with human-readable sizes", tip: "-l long, -h human-readable (K, M, G)", help: "Combine the long flag with the flag that makes sizes easy for humans to read." },
+        { type: "match", pairs: [["pwd", "Print working directory"], ["ls", "List files"], ["clear", "Clear the screen"], ["whoami", "Show current user"], ["date", "Show date/time"], ["history", "Show past commands"]], help: "Match short command names to what they do." }
+      ],
+      1: [ // Moving Around
+        { type: "mc", q: "Which command changes the current directory?", options: ["pwd", "ls", "cd", "mv"], answer: "cd", tip: "cd = Change Directory", help: "You want to <strong>change</strong> the directory. Two letters." },
+        { type: "type", q: "Type the command to go to your home directory.", answer: "cd ~", tip: "~ is a shortcut for your home folder", help: "Change-directory plus the special symbol that always means home." },
+        { type: "mc", q: "What does `cd ..` do?", options: ["Goes to root", "Goes up one directory", "Goes home", "Lists parent directory"], answer: "Goes up one directory", tip: ".. always means the parent directory", help: "Two dots mean the folder above the current one." },
+        { type: "type", q: "Type the command to go to the root directory.", answer: "cd /", tip: "/ is the very top of the filesystem", help: "Root path is just one character." },
+        { type: "mc", q: "What is an absolute path?", options: ["A path starting from the current folder", "A path starting from the root (/)", "A path with spaces", "A hidden path"], answer: "A path starting from the root (/)", tip: "Absolute paths always begin with /", help: "Absolute = complete from the very beginning of the tree." },
+        { type: "type", q: "Type the command to go back to the previous directory you were in.", answer: "cd -", tip: "cd - toggles between the last two directories", help: "Use cd with a minus sign to jump back to where you just were." },
+        { type: "mc", q: "What does `cd ../..` do?", options: ["Goes home", "Goes up two directory levels", "Goes to root", "Creates two folders"], answer: "Goes up two directory levels", tip: "Each .. goes up one level", help: "Each pair of dots climbs one level. Two pairs climb two levels." },
+        { type: "type", q: "Type a relative path command to enter a folder named `docs` that is inside the current directory.", answer: "cd docs", tip: "Relative paths do not start with /", help: "Just change into the folder name; no leading slash needed for relative." },
+        { type: "match", pairs: [["cd", "Change directory"], ["cd ~", "Go home"], ["cd ..", "Go up one level"], ["cd /", "Go to root"], ["cd -", "Go to previous dir"]], help: "Remember: ~ home, .. parent, / root, - previous." }
+      ],
+      2: [ // Files & Folders
+        { type: "type", q: "Type the command to create a new directory called `projects`.", answer: "mkdir projects", tip: "mkdir = make directory", help: "Make + directory, shortened, then the name." },
+        { type: "mc", q: "Which command creates an empty file?", options: ["mkdir", "touch", "cat", "nano"], answer: "touch", tip: "touch can also update timestamps", help: "This command can create a file if it does not exist, or just update its timestamp." },
+        { type: "type", q: "Type the command to remove an empty directory named `old`.", answer: "rmdir old", tip: "rmdir only works on empty folders", help: "A special remove command only for empty directories." },
+        { type: "mc", q: "How do you delete a file named `notes.txt`?", options: ["rm notes.txt", "del notes.txt", "remove notes.txt", "delete notes.txt"], answer: "rm notes.txt", tip: "rm = remove. Be careful — it's permanent!", help: "The classic short remove command on UNIX is not 'del'." },
+        { type: "type", q: "Type the command to create nested folders: `docs/reports/2024`", answer: "mkdir -p docs/reports/2024", tip: "-p creates parent directories as needed", help: "You need a flag so mkdir creates missing parent folders too." },
+        { type: "mc", q: "What does `rm -r folder` do?", options: ["Removes only empty folders", "Recursively deletes the folder and everything inside", "Renames the folder", "Moves the folder to trash"], answer: "Recursively deletes the folder and everything inside", tip: "-r = recursive. Extremely powerful (and dangerous).", help: "-r means go into subfolders too." },
+        { type: "type", q: "Type the command to create two empty files: `a.txt` and `b.txt` in one line.", answer: "touch a.txt b.txt", tip: "touch accepts multiple filenames", help: "The create-empty-file command can take several names at once." },
+        { type: "mc", q: "Which command tells you what type a file is (text, binary, etc.)?", options: ["type", "file", "info", "stat"], answer: "file", tip: "file report.pdf → PDF document, etc.", help: "The command name is simply the word for the thing you are inspecting." },
+        { type: "type", q: "Type the command to delete a non-empty directory named `temp` and everything inside it.", answer: "rm -r temp", tip: "rm -rf is force; use with extreme care", help: "Remove with the recursive flag. (Avoid -f until you are sure.)" },
+        { type: "match", pairs: [["mkdir", "Create directory"], ["touch", "Create empty file"], ["rm", "Remove file"], ["rmdir", "Remove empty directory"], ["rm -r", "Remove directory tree"], ["file", "Show file type"]], help: "Match each file/folder command to its purpose." }
+      ],
+      3: [ // Viewing Content
+        { type: "mc", q: "Which command prints the entire content of a file to the terminal?", options: ["less", "cat", "head", "more"], answer: "cat", tip: "cat = concatenate (and display)", help: "Short for concatenate; with one file it just prints everything." },
+        { type: "type", q: "Type the command to display the first 10 lines of `log.txt`.", answer: "head log.txt", tip: "head shows the beginning of a file", help: "Opposite of tail — the beginning of the file." },
+        { type: "mc", q: "What does `echo Hello` do?", options: ["Opens a text editor", "Prints 'Hello' to the terminal", "Creates a file", "Searches for Hello"], answer: "Prints 'Hello' to the terminal", tip: "echo simply outputs the text you give it", help: "It repeats (echoes) whatever text you give it." },
+        { type: "type", q: "Type the command to view a long file page by page (modern pager).", answer: "less", tip: "less is more (scroll with arrows, quit with q)", help: "The pager where 'less is more'. You can scroll and search." },
+        { type: "mc", q: "How do you see the last 20 lines of a file?", options: ["tail -n 20 file", "head -n 20 file", "cat -20 file", "end -20 file"], answer: "tail -n 20 file", tip: "tail is the opposite of head", help: "The end of the file + a flag for the number of lines." },
+        { type: "type", q: "Type the command to count lines, words, and bytes in `essay.txt`.", answer: "wc essay.txt", tip: "wc = word count; -l lines, -w words, -c bytes", help: "Short for word count. By default it shows lines, words, and bytes." },
+        { type: "mc", q: "What does `tail -f log.txt` do?", options: ["Shows first lines", "Follows the file as new lines are added", "Deletes the last line", "Formats the file"], answer: "Follows the file as new lines are added", tip: "Great for watching live logs", help: "The -f flag means 'follow' — keep showing new content as it appears." },
+        { type: "type", q: "Type the command to show only the number of lines in `data.csv`.", answer: "wc -l data.csv", tip: "-l = lines only", help: "Word-count tool with the lines-only flag." },
+        { type: "mc", q: "Which is better for huge files you want to scroll interactively?", options: ["cat", "less", "echo", "touch"], answer: "less", tip: "cat dumps everything at once; less lets you navigate", help: "You want a pager, not something that dumps the whole file at once." },
+        { type: "match", pairs: [["cat", "Print whole file"], ["head", "Show beginning"], ["tail", "Show end"], ["less", "Scroll through file"], ["echo", "Print text"], ["wc", "Count lines/words"]], help: "Match each viewing command to its job." }
+      ],
+      4: [ // Copy & Move
+        { type: "type", q: "Type the command to copy `file.txt` to `backup.txt`.", answer: "cp file.txt backup.txt", tip: "cp source destination", help: "Short for copy. Source first, then destination." },
+        { type: "mc", q: "What does `mv old.txt new.txt` do when both are in the same folder?", options: ["Copies the file", "Renames the file", "Deletes the file", "Moves it to trash"], answer: "Renames the file", tip: "mv = move; same folder → rename", help: "Moving to a new name in the same place is renaming." },
+        { type: "type", q: "Type the command to move `report.pdf` into the `docs` folder.", answer: "mv report.pdf docs/", tip: "Trailing slash is optional but clear", help: "Move command: source file, then destination folder." },
+        { type: "mc", q: "How do you copy an entire directory recursively?", options: ["cp -r folder newfolder", "cp folder newfolder", "copy -r folder", "mv -r folder"], answer: "cp -r folder newfolder", tip: "-r is required for directories", help: "Copy needs the recursive flag for folders." },
+        { type: "type", q: "Type the command to copy all `.txt` files into a folder called `backup`.", answer: "cp *.txt backup/", tip: "* is a wildcard matching any characters", help: "Use a wildcard for the extension, then the destination folder." },
+        { type: "mc", q: "What does the `*` wildcard mean?", options: ["Exactly one character", "Any number of any characters", "Only digits", "Hidden files"], answer: "Any number of any characters", tip: "? matches one character, * matches many", help: "The star is the 'match anything (including nothing)' wildcard." },
+        { type: "type", q: "Type the command to rename `draft.md` to `final.md`.", answer: "mv draft.md final.md", tip: "Same as moving to a new name", help: "Use the move command with the old name and the new name." },
+        { type: "mc", q: "Which command would copy `photo.jpg` to `/home/user/pictures/` and keep the same name?", options: ["cp photo.jpg /home/user/pictures/", "mv photo.jpg pictures", "cp -r photo.jpg pictures", "ln photo.jpg pictures"], answer: "cp photo.jpg /home/user/pictures/", tip: "When destination is a directory, the original name is kept", help: "Copy the file and give a directory as the destination." },
+        { type: "match", pairs: [["cp", "Copy files"], ["mv", "Move or rename"], ["cp -r", "Copy directory"], ["*.txt", "All text files"], ["mv a b", "Rename a to b"]], help: "Match copy/move patterns to their meaning." }
+      ],
+      5: [ // Permissions
+        { type: "mc", q: "Which command shows detailed file permissions?", options: ["ls -a", "ls -l", "ls -h", "ls -p"], answer: "ls -l", tip: "-l = long format", help: "ls plus the flag for a long listing (permissions, owner, size...)." },
+        { type: "type", q: "Type the command to make `script.sh` executable by the owner.", answer: "chmod u+x script.sh", tip: "u = user (owner), +x = add execute", help: "chmod, then user + execute, then the filename." },
+        { type: "mc", q: "What does `chmod 755 file` mean?", options: ["Owner: rwx, Group: r-x, Others: r-x", "Everyone can read and write", "Only owner can do anything", "No one can execute"], answer: "Owner: rwx, Group: r-x, Others: r-x", tip: "7=rwx, 5=r-x, 5=r-x", help: "4=read, 2=write, 1=execute. Add them: 7=all, 5=read+execute." },
+        { type: "mc", q: "What does the first character `d` mean in `ls -l` output?", options: ["It's a device", "It's a directory", "It's deleted", "It's a link"], answer: "It's a directory", tip: "d = directory, - = file, l = symlink", help: "The first character is the file type. d is the obvious letter." },
+        { type: "type", q: "Type the command to give the owner read, write, and execute on `app` (using numeric mode).", answer: "chmod 700 app", tip: "7 = rwx for owner; 0 = nothing for group/others", help: "Owner gets full (7), group and others get nothing (0)." },
+        { type: "mc", q: "What does `chmod +x script.sh` do?", options: ["Adds execute for everyone", "Removes execute", "Adds execute only for owner", "Makes it readable"], answer: "Adds execute for everyone", tip: "No u/g/o means all; +x adds execute", help: "Without u, g, or o, the change applies to user, group, and others." },
+        { type: "type", q: "Type the command to change the owner of `data.txt` to user `alice`.", answer: "chown alice data.txt", tip: "chown owner file (often needs sudo)", help: "Change-owner command, then the username, then the file." },
+        { type: "mc", q: "In `rwxr-xr--`, what can the group do?", options: ["Read, write, execute", "Read and execute", "Only read", "Nothing"], answer: "Read and execute", tip: "Owner rwx, group r-x, others r--", help: "The middle three characters are for the group." },
+        { type: "match", pairs: [["chmod", "Change permissions"], ["chown", "Change owner"], ["ls -l", "Show permissions"], ["755", "rwxr-xr-x"], ["u+x", "Owner add execute"]], help: "Match permission-related commands and codes." }
+      ],
+      6: [ // Searching
+        { type: "mc", q: "Which command searches for text inside files?", options: ["find", "grep", "locate", "which"], answer: "grep", tip: "grep = Global Regular Expression Print", help: "The classic tool that looks for patterns inside file content." },
+        { type: "type", q: "Type the command to search for the word 'error' in `log.txt`.", answer: "grep error log.txt", tip: "grep pattern file", help: "Command, then the text, then the file." },
+        { type: "mc", q: "Which command finds files by name in a directory tree?", options: ["grep", "find", "cat", "ls"], answer: "find", tip: "find . -name '*.txt'", help: "The obvious English word for locating files (not text inside them)." },
+        { type: "type", q: "Type the command that shows the full path of the `python` executable.", answer: "which python", tip: "which tells you which binary will run", help: "Answers 'which binary will actually run when I type this name?'" },
+        { type: "mc", q: "What does `grep -i` do?", options: ["Invert match", "Ignore case", "Interactive mode", "Include line numbers"], answer: "Ignore case", tip: "-i = ignore case", help: "The flag letter matches the word 'ignore'." },
+        { type: "type", q: "Type the command to find all `.js` files under the current directory.", answer: "find . -name '*.js'", tip: "find path -name pattern", help: "find, starting at ., with -name and a wildcard pattern in quotes." },
+        { type: "mc", q: "What is the difference between `grep` and `find`?", options: ["They are the same", "grep searches file content; find searches file names/paths", "find is only for text", "grep only works on directories"], answer: "grep searches file content; find searches file names/paths", tip: "grep looks inside, find looks at names", help: "One looks at what is written inside files; the other looks for files themselves." },
+        { type: "type", q: "Type the command to search for 'TODO' in all files under the current tree (recursive).", answer: "grep -r TODO .", tip: "-r = recursive", help: "grep with the recursive flag, the pattern, and the starting path." },
+        { type: "mc", q: "Which command shows the location of a binary, source, and man page?", options: ["which", "whereis", "find", "locate"], answer: "whereis", tip: "whereis ls → binary and man page paths", help: "Similar to which, but the name suggests 'where is' more completely." },
+        { type: "match", pairs: [["grep", "Search text in files"], ["find", "Find files by name"], ["which", "Show path of command"], ["whereis", "Binary + man page"], ["grep -i", "Case-insensitive search"], ["find . -name", "Find by filename"]], help: "Match search tools to their roles." }
+      ],
+      7: [ // Pipes & Redirects
+        { type: "mc", q: "What does the `|` (pipe) symbol do?", options: ["Writes to a file", "Sends output of one command to another", "Runs two commands at once", "Comments out text"], answer: "Sends output of one command to another", tip: "cmd1 | cmd2", help: "Data flows from one command into the next, like a pipe." },
+        { type: "type", q: "Type the command to save the output of `ls` into a file called `list.txt`.", answer: "ls > list.txt", tip: "> overwrites the file", help: "Redirect output into a file with a single greater-than." },
+        { type: "mc", q: "What is the difference between `>` and `>>`?", options: ["> appends, >> overwrites", "> overwrites, >> appends", "They are the same", "> is for errors only"], answer: "> overwrites, >> appends", tip: "One arrow replaces, two arrows add", help: "One > replaces; two >> add to the end." },
+        { type: "type", q: "Type a command that lists files and then counts how many lines (using a pipe).", answer: "ls | wc -l", tip: "wc -l counts lines", help: "List, pipe into word-count with the lines flag." },
+        { type: "mc", q: "How do you redirect only error messages to a file?", options: ["cmd > errors.txt", "cmd 2> errors.txt", "cmd 1> errors.txt", "cmd e> errors.txt"], answer: "cmd 2> errors.txt", tip: "2 is stderr", help: "Standard error is file descriptor 2." },
+        { type: "type", q: "Type the command to append the date to the end of `log.txt`.", answer: "date >> log.txt", tip: ">> appends without wiping existing content", help: "Run date and append its output with two greater-thans." },
+        { type: "mc", q: "What does `tee` do?", options: ["Deletes a file", "Writes output to a file and still shows it on screen", "Splits a terminal", "Compares two files"], answer: "Writes output to a file and still shows it on screen", tip: "cmd | tee file.txt", help: "Like a T-junction: output goes both to the screen and to a file." },
+        { type: "type", q: "Type a pipeline that sorts the contents of `names.txt` and shows unique lines only.", answer: "sort names.txt | uniq", tip: "sort first, then uniq", help: "Sort the file, then pipe into the unique-lines tool." },
+        { type: "match", pairs: [["|", "Pipe to next command"], [">", "Overwrite file"], [">>", "Append to file"], ["2>", "Redirect errors"], ["tee", "Save and show output"]], help: "Match each redirection symbol or command." }
+      ],
+      8: [ // Processes
+        { type: "mc", q: "Which command shows running processes?", options: ["ls", "ps", "cd", "rm"], answer: "ps", tip: "ps = process status", help: "Short for process status." },
+        { type: "type", q: "Type the command for a live updating view of processes.", answer: "top", tip: "Press q to quit top", help: "The processes using the most resources appear at the..." },
+        { type: "mc", q: "How do you stop a process with ID 1234?", options: ["stop 1234", "kill 1234", "end 1234", "rm 1234"], answer: "kill 1234", tip: "kill sends a signal; kill -9 is force", help: "Despite the name, the default signal asks the process to exit." },
+        { type: "type", q: "Type the command to list background jobs in the current shell.", answer: "jobs", tip: "jobs shows tasks started with & or Ctrl+Z", help: "Shows jobs of the current shell session." },
+        { type: "mc", q: "What does `Ctrl+Z` usually do?", options: ["Kills the program", "Suspends (pauses) it", "Sends it to background forever", "Clears the screen"], answer: "Suspends (pauses) it", tip: "Then bg to continue in background or fg to bring back", help: "It pauses the program and returns you to the shell." },
+        { type: "type", q: "Type the command to run `longtask` in the background.", answer: "longtask &", tip: "The & at the end backgrounds the process", help: "Put an ampersand at the end of the command." },
+        { type: "mc", q: "What does `kill -9 PID` do?", options: ["Nice shutdown", "Force kill (SIGKILL)", "Restart the process", "Pause the process"], answer: "Force kill (SIGKILL)", tip: "Use only when the process will not respond to normal kill", help: "Signal 9 cannot be ignored — it forces the process to die." },
+        { type: "type", q: "Type the command to bring the most recent stopped job to the foreground.", answer: "fg", tip: "fg = foreground", help: "Short for foreground." },
+        { type: "mc", q: "What is `nohup` used for?", options: ["Kill hung processes", "Run a command immune to hangups (survives logout)", "Hide a process", "Nice a process"], answer: "Run a command immune to hangups (survives logout)", tip: "nohup cmd &", help: "No hang-up — the process keeps running after you log out." },
+        { type: "match", pairs: [["ps", "List processes"], ["top", "Live monitor"], ["kill", "Stop a process"], ["jobs", "Shell jobs"], ["fg", "Foreground"], ["&", "Run in background"]], help: "Match process commands to their purpose." }
+      ],
+      9: [ // Text Tools
+        { type: "mc", q: "Which command sorts lines of a file?", options: ["uniq", "sort", "cut", "tr"], answer: "sort", tip: "sort file.txt", help: "The obvious English word for ordering lines." },
+        { type: "type", q: "Type the command to sort `names.txt` and remove duplicate lines.", answer: "sort names.txt | uniq", tip: "uniq expects sorted input", help: "Sort first, then pipe to the unique tool." },
+        { type: "mc", q: "What does `cut -d',' -f1 data.csv` do?", options: ["Cuts the file in half", "Extracts the first field using comma as delimiter", "Deletes the first line", "Counts commas"], answer: "Extracts the first field using comma as delimiter", tip: "-d delimiter, -f field number", help: "cut slices columns; -d sets the separator, -f chooses the field." },
+        { type: "type", q: "Type the command to replace all spaces with underscores in `text.txt` (using tr).", answer: "tr ' ' '_' < text.txt", tip: "tr set1 set2", help: "tr translates characters. Give space → underscore, and feed the file on stdin." },
+        { type: "mc", q: "What does `uniq` do by itself (without sort)?", options: ["Removes all duplicates anywhere", "Removes only adjacent duplicate lines", "Sorts and uniques", "Counts unique words"], answer: "Removes only adjacent duplicate lines", tip: "Always sort before uniq for global uniqueness", help: "It only collapses runs of identical lines that are next to each other." },
+        { type: "type", q: "Type a simple sed command to replace 'foo' with 'bar' in `file.txt` (print to screen).", answer: "sed 's/foo/bar/' file.txt", tip: "s/old/new/ is the substitute command", help: "sed, then a substitute expression in quotes, then the filename." },
+        { type: "mc", q: "Which flag makes `sort` sort numerically?", options: ["-n", "-r", "-u", "-f"], answer: "-n", tip: "-n numeric, -r reverse, -u unique", help: "The flag letter stands for numeric." },
+        { type: "match", pairs: [["sort", "Order lines"], ["uniq", "Remove adjacent duplicates"], ["cut", "Extract columns"], ["tr", "Translate characters"], ["sed", "Stream edit text"]], help: "Match each text tool to its job." }
+      ],
+      10: [ // Compression
+        { type: "mc", q: "Which command creates a tar archive?", options: ["tar -czf", "zip only", "gzip only", "compress"], answer: "tar -czf", tip: "tar -czf archive.tar.gz folder/", help: "tar with create, gzip, and file flags is the common pattern." },
+        { type: "type", q: "Type the command to create a gzipped tar archive `backup.tar.gz` from the `data` folder.", answer: "tar -czf backup.tar.gz data", tip: "c=create, z=gzip, f=file", help: "tar, then create+gzip+file flags, archive name, then the folder." },
+        { type: "mc", q: "How do you extract a `.tar.gz` file?", options: ["tar -xzf file.tar.gz", "unzip file.tar.gz", "gunzip only", "tar -c file.tar.gz"], answer: "tar -xzf file.tar.gz", tip: "x=extract, z=gzip, f=file", help: "Same tool, but extract instead of create." },
+        { type: "type", q: "Type the command to compress `report.pdf` with gzip (keeps original by default? actually replaces).", answer: "gzip report.pdf", tip: "gzip replaces the file with report.pdf.gz", help: "The command name is the compression format itself." },
+        { type: "mc", q: "Which command creates a `.zip` file?", options: ["tar", "zip", "gzip", "compress"], answer: "zip", tip: "zip archive.zip file1 file2", help: "The command shares its name with the popular Windows-friendly format." },
+        { type: "type", q: "Type the command to unzip `photos.zip` into the current directory.", answer: "unzip photos.zip", tip: "unzip archive.zip", help: "The reverse of the zip command." },
+        { type: "mc", q: "What does the `z` flag mean in `tar -czf`?", options: ["Zero files", "Filter through gzip", "Zip format", "Skip hidden"], answer: "Filter through gzip", tip: "z = gzip, j = bzip2, J = xz", help: "It connects tar with gzip compression." },
+        { type: "match", pairs: [["tar -czf", "Create .tar.gz"], ["tar -xzf", "Extract .tar.gz"], ["gzip", "Compress a file"], ["gunzip", "Decompress .gz"], ["zip", "Create .zip"], ["unzip", "Extract .zip"]], help: "Match archive commands to actions." }
+      ],
+      11: [ // Networking
+        { type: "mc", q: "Which command checks if a host is reachable?", options: ["curl", "ping", "ssh", "wget"], answer: "ping", tip: "ping example.com", help: "Sends small packets and waits for a reply — like sonar." },
+        { type: "type", q: "Type the command to download a web page with curl and save it as `page.html`.", answer: "curl -o page.html https://example.com", tip: "curl -o file url", help: "curl, output flag, filename, then the URL." },
+        { type: "mc", q: "What is `wget` mainly used for?", options: ["Remote login", "Downloading files from the web", "Measuring latency", "Editing HTML"], answer: "Downloading files from the web", tip: "wget url", help: "Web get — fetches files over HTTP/HTTPS/FTP." },
+        { type: "type", q: "Type the command to open a secure shell session to `server.com` as user `alex`.", answer: "ssh alex@server.com", tip: "ssh user@host", help: "Secure shell, then user@hostname." },
+        { type: "mc", q: "Which command copies files over SSH?", options: ["cp", "scp", "ftp only", "rsync only"], answer: "scp", tip: "scp file user@host:path", help: "Secure copy — works like cp but over the network." },
+        { type: "type", q: "Type the command to copy `data.csv` to `user@host:~/backup/`.", answer: "scp data.csv user@host:~/backup/", tip: "scp local remote", help: "scp, local file, then user@host:remote-path." },
+        { type: "mc", q: "What does `curl -I` do?", options: ["Downloads the body only", "Fetches only HTTP headers", "Interactive mode", "Ignores SSL"], answer: "Fetches only HTTP headers", tip: "Useful to check status codes and headers", help: "Capital i — headers only, no body." },
+        { type: "match", pairs: [["ping", "Test reachability"], ["curl", "Transfer data/URLs"], ["wget", "Download files"], ["ssh", "Remote shell"], ["scp", "Copy over SSH"]], help: "Match network commands to their roles." }
+      ],
+      12: [ // Environment
+        { type: "mc", q: "Which command shows all environment variables?", options: ["path", "env", "setvar", "export"], answer: "env", tip: "env or printenv", help: "Short name for the environment." },
+        { type: "type", q: "Type the command to create an environment variable `CITY` with value `Paris` (current session).", answer: "export CITY=Paris", tip: "export NAME=value", help: "export, then NAME=value with no spaces around =." },
+        { type: "mc", q: "What does `$PATH` contain?", options: ["Your home folder", "Directories the shell searches for commands", "Current directory only", "List of open files"], answer: "Directories the shell searches for commands", tip: "echo $PATH", help: "When you type a command, the shell looks in these directories." },
+        { type: "type", q: "Type the command to create a permanent-looking alias so `ll` runs `ls -la`.", answer: "alias ll='ls -la'", tip: "alias name='command'", help: "alias, short name, equals, then the full command in quotes." },
+        { type: "mc", q: "How do you reload a shell config file like `.bashrc` without restarting the terminal?", options: ["reload .bashrc", "source .bashrc", "import .bashrc", "run .bashrc"], answer: "source .bashrc", tip: "source file  or  . file", help: "The command means 'read and execute this file in the current shell'." },
+        { type: "type", q: "Type the command to display the value of the HOME variable.", answer: "echo $HOME", tip: "Variables are expanded with $", help: "Print the variable; remember the dollar sign." },
+        { type: "mc", q: "What does `export` do that a plain assignment does not?", options: ["Deletes the variable", "Makes the variable available to child processes", "Saves it forever on disk", "Encrypts it"], answer: "Makes the variable available to child processes", tip: "VAR=1 is local to the shell; export VAR=1 is inherited", help: "Exported variables are passed to programs you start from that shell." },
+        { type: "match", pairs: [["export", "Set env variable"], ["env", "List env variables"], ["alias", "Create shortcut"], ["source", "Reload config file"], ["$PATH", "Command search path"], ["echo $HOME", "Print home path"]], help: "Match environment concepts to commands." }
+      ]
+    };
+
+    // Platform-specific unit (id 13)
+    const platformQuestions = {
+      linux: [
+        { type: "mc", q: "On Linux, which command opens a file or URL with the default application?", options: ["open", "xdg-open", "start", "launch"], answer: "xdg-open", tip: "xdg-open is standard on most Linux desktops", platform: true, help: "Starts with 'xdg-' then the word for opening." },
+        { type: "type", q: "Type the command to install git on Ubuntu/Debian.", answer: "sudo apt install git", tip: "apt is the Debian/Ubuntu package manager", help: "sudo + apt + install + package name." },
+        { type: "mc", q: "Which package manager is common on Fedora / RHEL?", options: ["apt", "brew", "dnf", "pacman"], answer: "dnf", tip: "dnf replaced yum", help: "Modern replacement for yum; three letters." },
+        { type: "type", q: "Type the command to update the package list on Ubuntu.", answer: "sudo apt update", tip: "Run update before installing", help: "Same tool as install, but the 'refresh list' action." },
+        { type: "mc", q: "How do you copy text to the clipboard on most Linux systems?", options: ["pbcopy", "xclip", "clipboard", "copy"], answer: "xclip", tip: "xclip or xsel (may need installing)", help: "Often starts with x; one popular tool ends with 'clip'." },
+        { type: "type", q: "Type the command to install a package with dnf (e.g. htop).", answer: "sudo dnf install htop", tip: "Similar pattern to apt", help: "sudo, dnf, install, package name." },
+        { type: "mc", q: "Which command upgrades all packages on Ubuntu?", options: ["sudo apt upgrade", "sudo apt update", "brew upgrade", "dnf update only"], answer: "sudo apt upgrade", tip: "update refreshes lists; upgrade installs newer versions", help: "After updating the list, this installs the newer versions." },
+        { type: "type", q: "Type the command to open the current directory in the default file manager (Linux).", answer: "xdg-open .", tip: "xdg-open works with files, folders, and URLs", help: "The Linux open command plus the current-directory symbol." },
+        { type: "match", pairs: [["xdg-open", "Open file/URL"], ["apt", "Debian/Ubuntu packages"], ["dnf", "Fedora packages"], ["sudo", "Run as administrator"], ["apt update", "Refresh package list"], ["apt upgrade", "Upgrade packages"]], help: "Match Linux tools to their purpose." }
+      ],
+      mac: [
+        { type: "mc", q: "On macOS, which command opens a file or URL with the default application?", options: ["xdg-open", "open", "start", "launch"], answer: "open", tip: "open filename or open https://...", platform: true, help: "A simple English word; no special prefix." },
+        { type: "type", q: "Type the command to install git with Homebrew.", answer: "brew install git", tip: "Homebrew is the main Mac package manager", help: "brew + install + package name." },
+        { type: "mc", q: "What package manager do most Mac developers use?", options: ["apt", "dnf", "brew", "yum"], answer: "brew", tip: "Install from brew.sh", help: "Short for Homebrew." },
+        { type: "type", q: "Type the command to copy text to the macOS clipboard.", answer: "pbcopy", tip: "echo 'hi' | pbcopy", help: "Starts with pb (pasteboard) + copy." },
+        { type: "mc", q: "Which command pastes from the macOS clipboard?", options: ["pbpaste", "xclip -o", "clipboard", "paste"], answer: "pbpaste", tip: "Useful in pipelines", help: "Same pb prefix, but the paste action." },
+        { type: "type", q: "Type the command to update all Homebrew packages.", answer: "brew upgrade", tip: "brew update refreshes formulas; upgrade installs updates", help: "brew plus the upgrade action." },
+        { type: "mc", q: "How do you open the current folder in Finder from the terminal?", options: ["xdg-open .", "open .", "finder .", "start ."], answer: "open .", tip: "open . is the classic Mac trick", help: "The Mac open command plus current directory." },
+        { type: "type", q: "Type the command to search Homebrew for a package named `wget`.", answer: "brew search wget", tip: "brew search keyword", help: "brew + search + keyword." },
+        { type: "match", pairs: [["open", "Open file/URL/Finder"], ["brew", "Install packages"], ["pbcopy", "Copy to clipboard"], ["pbpaste", "Paste from clipboard"], ["brew install", "Install a formula"], ["brew upgrade", "Upgrade packages"]], help: "Match macOS tools to their purpose." }
+      ]
+    };
+
+    // ========== STATE ==========
+    let state = {
+      email: null,
+      platform: null, // 'linux' | 'mac'
+      hearts: 5,
+      xp: 0,
+      streak: 0,
+      progress: {},
+      currentUnit: null,
+      currentQuestions: [],
+      currentIndex: 0,
+      selected: null,
+      matchSelected: null,
+      matchedPairs: 0,
+      totalPairs: 0,
+      correctInLesson: 0
+    };
+
+    function storageKey() {
+      return state.email ? `termilingo_${state.email.toLowerCase()}` : 'termilingo_guest';
+    }
+
+    function loadState() {
+      // Check if already logged in this session
+      const lastEmail = localStorage.getItem('termilingo_last_email');
+      if (lastEmail) {
+        state.email = lastEmail;
+        const saved = localStorage.getItem(storageKey());
+        if (saved) {
+          const data = JSON.parse(saved);
+          state.hearts = data.hearts ?? 5;
+          state.xp = data.xp ?? 0;
+          state.streak = data.streak ?? 0;
+          state.progress = data.progress ?? {};
+          state.platform = data.platform ?? null;
+        }
+        updateStats();
+        showLoggedInUI();
+        if (state.platform) {
+          applyPlatformUI();
+          showScreen('home');
+          renderUnits();
+        } else {
+          showScreen('platform');
+        }
+      } else {
+        showScreen('login');
+        // Allow Enter key on email input
+        setTimeout(() => {
+          const input = document.getElementById('email-input');
+          if (input) {
+            input.focus();
+            input.addEventListener('keydown', e => {
+              if (e.key === 'Enter') doLogin();
+            });
+          }
+        }, 100);
+      }
+    }
+
+    function saveState() {
+      if (!state.email) return;
+      localStorage.setItem(storageKey(), JSON.stringify({
+        platform: state.platform,
+        hearts: state.hearts,
+        xp: state.xp,
+        streak: state.streak,
+        progress: state.progress
+      }));
+      localStorage.setItem('termilingo_last_email', state.email);
+    }
+
+    function updateStats() {
+      document.getElementById('hearts').textContent = state.hearts;
+      document.getElementById('xp').textContent = state.xp;
+      document.getElementById('streak').textContent = state.streak;
+    }
+
+    function showLoggedInUI() {
+      const emailEl = document.getElementById('user-email');
+      emailEl.textContent = state.email;
+      emailEl.style.display = 'block';
+      document.getElementById('platform-badge').style.display = 'block';
+    }
+
+    // ========== LOGIN ==========
+    function doLogin() {
+      const input = document.getElementById('email-input');
+      const error = document.getElementById('login-error');
+      const email = (input.value || '').trim().toLowerCase();
+
+      // Simple email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        error.style.display = 'block';
+        input.style.borderColor = 'var(--red)';
+        return;
+      }
+
+      error.style.display = 'none';
+      input.style.borderColor = '';
+      state.email = email;
+
+      // Load existing progress for this email if any
+      const saved = localStorage.getItem(storageKey());
+      if (saved) {
+        const data = JSON.parse(saved);
+        state.hearts = data.hearts ?? 5;
+        state.xp = data.xp ?? 0;
+        state.streak = data.streak ?? 0;
+        state.progress = data.progress ?? {};
+        state.platform = data.platform ?? null;
+      } else {
+        // Fresh account
+        state.hearts = 5;
+        state.xp = 0;
+        state.streak = 0;
+        state.progress = {};
+        state.platform = null;
+      }
+
+      localStorage.setItem('termilingo_last_email', email);
+      saveState();
+      updateStats();
+      showLoggedInUI();
+
+      if (state.platform) {
+        applyPlatformUI();
+        showScreen('home');
+        renderUnits();
+      } else {
+        showScreen('platform');
+      }
+    }
+
+    function logout() {
+      if (!confirm('Log out? Your progress stays saved for this email.')) return;
+      state.email = null;
+      state.platform = null;
+      state.hearts = 5;
+      state.xp = 0;
+      state.streak = 0;
+      state.progress = {};
+      localStorage.removeItem('termilingo_last_email');
+      document.getElementById('user-email').style.display = 'none';
+      document.getElementById('platform-badge').style.display = 'none';
+      document.getElementById('email-input').value = '';
+      updateStats();
+      showScreen('login');
+      setTimeout(() => document.getElementById('email-input').focus(), 100);
+    }
+
+    // ========== PLATFORM ==========
+    let tempPlatform = null;
+
+    function selectPlatform(p) {
+      tempPlatform = p;
+      document.getElementById('card-linux').classList.toggle('selected', p === 'linux');
+      document.getElementById('card-mac').classList.toggle('selected', p === 'mac');
+      document.getElementById('continue-platform').disabled = false;
+    }
+
+    function confirmPlatform() {
+      if (!tempPlatform) return;
+      state.platform = tempPlatform;
+      saveState();
+      applyPlatformUI();
+      showScreen('home');
+      renderUnits();
+    }
+
+    function applyPlatformUI() {
+      const p = platformData[state.platform];
+      document.getElementById('platform-badge').textContent = p.badge;
+      document.getElementById('platform-badge').style.display = 'block';
+      document.getElementById('home-mascot').textContent = p.icon;
+      document.getElementById('home-subtitle').textContent = p.homeTitle;
+    }
+
+    function showPlatformSelect() {
+      if (!state.email) return;
+      tempPlatform = state.platform;
+      document.getElementById('card-linux').classList.toggle('selected', state.platform === 'linux');
+      document.getElementById('card-mac').classList.toggle('selected', state.platform === 'mac');
+      document.getElementById('continue-platform').disabled = !state.platform;
+      showScreen('platform');
+    }
+
+    // ========== UNITS ==========
+    function getQuestionsForUnit(unitId) {
+      if (unitId === 13) {
+        return platformQuestions[state.platform] || [];
+      }
+      return sharedQuestions[unitId] || [];
+    }
+
+    function renderUnits() {
+      const container = document.getElementById('units-list');
+      container.innerHTML = '';
+
+      baseUnits.forEach((unit, i) => {
+        const qs = getQuestionsForUnit(unit.id);
+        const total = qs.length;
+        const completed = state.progress[unit.id] || 0;
+        const percent = total ? Math.min(100, Math.round((completed / total) * 100)) : 0;
+        const prevTotal = i > 0 ? (getQuestionsForUnit(baseUnits[i - 1].id).length || 1) : 0;
+        const isLocked = i > 0 && (state.progress[baseUnits[i - 1].id] || 0) < prevTotal;
+        const isDone = completed >= total && total > 0;
+
+        // Platform-specific label for last unit
+        let desc = unit.desc;
+        if (unit.id === 13) {
+          desc = state.platform === 'linux'
+            ? "xdg-open, apt, dnf, xclip"
+            : "open, brew, pbcopy, pbpaste";
+        }
+
+        const card = document.createElement('div');
+        card.className = 'unit-card' + (isLocked ? ' locked' : '');
+        card.innerHTML = `
+          <div class="unit-icon" style="background:${unit.color}22; color:${unit.color}">
+            ${unit.icon}
+          </div>
+          <div class="unit-info" style="flex:1">
+            <h3>${unit.title}${unit.id === 13 ? ' <span class="platform-note">' + platformData[state.platform].name + '</span>' : ''}</h3>
+            <p>${desc}</p>
+            <div class="unit-progress">
+              <div class="unit-progress-bar" style="width:${percent}%"></div>
+            </div>
+          </div>
+          ${isDone ? '<div class="crown">👑</div>' : (isLocked ? '<div class="crown">🔒</div>' : '')}
+        `;
+        if (!isLocked) {
+          card.onclick = () => startUnit(unit.id);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    // ========== LESSON ==========
+    function startUnit(unitId) {
+      if (state.hearts <= 0) {
+        document.getElementById('no-hearts').classList.add('show');
+        return;
+      }
+      state.currentUnit = unitId;
+      const pool = [...getQuestionsForUnit(unitId)];
+      shuffle(pool);
+      state.currentQuestions = pool.slice(0, Math.min(8, pool.length));
+      state.currentIndex = 0;
+      state.correctInLesson = 0;
+      state.selected = null;
+      showScreen('lesson');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.currentQuestions[state.currentIndex];
+      const area = document.getElementById('question-area');
+      const feedback = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const helpBtn = document.getElementById('help-btn');
+
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      checkBtn.disabled = true;
+      checkBtn.textContent = 'Check';
+      checkBtn.onclick = checkAnswer;
+      helpBtn.disabled = false;
+      helpBtn.style.display = 'inline-flex';
+
+      const pct = (state.currentIndex / state.currentQuestions.length) * 100;
+      document.getElementById('lesson-progress').style.width = pct + '%';
+
+      const helpHtml = q.help
+        ? `<div class="help-box" id="help-box"><strong>Help:</strong> ${q.help}</div>`
+        : `<div class="help-box" id="help-box"><strong>Help:</strong> Think about what the command name might stand for, or what English word it relates to. Try eliminating options that clearly do something else.</div>`;
+
+      if (q.type === 'mc') {
+        area.innerHTML = `
+          <div class="question-type">Multiple Choice${q.platform ? ' · ' + platformData[state.platform].name : ''}</div>
+          <div class="question-text">${q.q}</div>
+          <div class="options" id="options"></div>
+          ${helpHtml}
+          ${q.tip ? `<div class="tip-box" style="display:none" id="tip">💡 ${q.tip}</div>` : ''}
+        `;
+        const opts = document.getElementById('options');
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.textContent = opt;
+          btn.onclick = () => selectOption(btn, opt);
+          opts.appendChild(btn);
+        });
+      }
+      else if (q.type === 'type') {
+        area.innerHTML = `
+          <div class="question-type">Type the Command${q.platform ? ' · ' + platformData[state.platform].name : ''}</div>
+          <div class="question-text">${q.q}</div>
+          <div class="type-area">
+            <input type="text" class="type-input" id="type-input"
+                   placeholder="type command here..." autocomplete="off" spellcheck="false" />
+          </div>
+          ${helpHtml}
+          ${q.tip ? `<div class="tip-box" style="display:none" id="tip">💡 ${q.tip}</div>` : ''}
+        `;
+        const input = document.getElementById('type-input');
+        input.focus();
+        input.addEventListener('input', () => {
+          checkBtn.disabled = input.value.trim() === '';
+        });
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !checkBtn.disabled) checkAnswer();
+        });
+      }
+      else if (q.type === 'match') {
+        state.matchedPairs = 0;
+        state.totalPairs = q.pairs.length;
+        state.matchSelected = null;
+
+        const left = q.pairs.map(p => p[0]);
+        const right = q.pairs.map(p => p[1]);
+        shuffle(left);
+        shuffle(right);
+
+        area.innerHTML = `
+          <div class="question-type">Match the Pairs</div>
+          <div class="question-text">Match each command with its meaning</div>
+          <div class="match-grid" id="match-grid"></div>
+          ${helpHtml}
+        `;
+        const grid = document.getElementById('match-grid');
+        left.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'match-item';
+          el.textContent = item;
+          el.dataset.side = 'left';
+          el.dataset.value = item;
+          el.onclick = () => selectMatch(el);
+          grid.appendChild(el);
+        });
+        right.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'match-item';
+          el.textContent = item;
+          el.dataset.side = 'right';
+          el.dataset.value = item;
+          el.onclick = () => selectMatch(el);
+          grid.appendChild(el);
+        });
+      }
+    }
+
+    function showHelp() {
+      const box = document.getElementById('help-box');
+      if (box) {
+        box.style.display = 'block';
+        document.getElementById('help-btn').disabled = true;
+      }
+    }
+
+    function selectOption(btn, value) {
+      document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.selected = value;
+      document.getElementById('check-btn').disabled = false;
+    }
+
+    function selectMatch(el) {
+      if (el.classList.contains('matched')) return;
+
+      if (!state.matchSelected) {
+        document.querySelectorAll('.match-item').forEach(m => m.classList.remove('selected'));
+        el.classList.add('selected');
+        state.matchSelected = el;
+      } else {
+        if (state.matchSelected === el) {
+          el.classList.remove('selected');
+          state.matchSelected = null;
+          return;
+        }
+        if (state.matchSelected.dataset.side === el.dataset.side) {
+          state.matchSelected.classList.remove('selected');
+          el.classList.add('selected');
+          state.matchSelected = el;
+          return;
+        }
+
+        const q = state.currentQuestions[state.currentIndex];
+        const val1 = state.matchSelected.dataset.value;
+        const val2 = el.dataset.value;
+        const isCorrect = q.pairs.some(p =>
+          (p[0] === val1 && p[1] === val2) || (p[0] === val2 && p[1] === val1)
+        );
+
+        if (isCorrect) {
+          state.matchSelected.classList.add('matched');
+          el.classList.add('matched');
+          state.matchSelected.classList.remove('selected');
+          state.matchedPairs++;
+          state.matchSelected = null;
+
+          if (state.matchedPairs === state.totalPairs) {
+            document.getElementById('check-btn').disabled = false;
+            document.getElementById('check-btn').textContent = 'Continue';
+            document.getElementById('check-btn').onclick = nextQuestion;
+            document.getElementById('feedback').textContent = 'Perfect! 🎉';
+            document.getElementById('feedback').className = 'feedback correct';
+            document.getElementById('help-btn').disabled = true;
+            state.correctInLesson++;
+          }
+        } else {
+          state.matchSelected.classList.add('wrong-temp');
+          el.classList.add('wrong-temp');
+          const a = state.matchSelected;
+          const b = el;
+          setTimeout(() => {
+            a.classList.remove('selected', 'wrong-temp');
+            b.classList.remove('wrong-temp');
+          }, 600);
+          state.matchSelected = null;
+          loseHeart();
+        }
+      }
+    }
+
+    function checkAnswer() {
+      const q = state.currentQuestions[state.currentIndex];
+      const feedback = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      let correct = false;
+
+      if (q.type === 'mc') {
+        correct = state.selected === q.answer;
+        document.querySelectorAll('.option').forEach(o => {
+          o.style.pointerEvents = 'none';
+          if (o.textContent === q.answer) o.classList.add('correct');
+          else if (o.classList.contains('selected') && !correct) o.classList.add('wrong');
+        });
+      }
+      else if (q.type === 'type') {
+        const input = document.getElementById('type-input');
+        const val = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+        const ans = q.answer.toLowerCase().replace(/\s+/g, ' ');
+        correct = val === ans || val === ans.replace(/\/$/, '');
+        // Allow common variations
+        if (!correct && q.answer.includes('sudo apt')) {
+          correct = val === 'sudo apt-get install git' || val === 'sudo apt install git';
+        }
+        input.classList.add(correct ? 'correct' : 'wrong');
+        input.disabled = true;
+      }
+      else if (q.type === 'match') return;
+
+      if (correct) {
+        feedback.textContent = 'Correct! 🎉';
+        feedback.className = 'feedback correct';
+        state.correctInLesson++;
+        const tip = document.getElementById('tip');
+        if (tip) tip.style.display = 'block';
+      } else {
+        feedback.textContent = `Incorrect. Answer: ${q.answer}`;
+        feedback.className = 'feedback wrong';
+        loseHeart();
+        const tip = document.getElementById('tip');
+        if (tip) tip.style.display = 'block';
+      }
+
+      document.getElementById('help-btn').disabled = true;
+      checkBtn.textContent = 'Continue';
+      checkBtn.onclick = nextQuestion;
+      checkBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      state.currentIndex++;
+      if (state.currentIndex >= state.currentQuestions.length) {
+        finishLesson();
+      } else {
+        state.selected = null;
+        renderQuestion();
+      }
+    }
+
+    function finishLesson() {
+      const total = state.currentQuestions.length;
+      const correct = state.correctInLesson;
+      const xpGain = correct * 10 + (correct === total ? 20 : 0);
+
+      state.xp += xpGain;
+      if (correct >= total * 0.7) state.streak++;
+      else state.streak = 0;
+
+      const prev = state.progress[state.currentUnit] || 0;
+      state.progress[state.currentUnit] = Math.max(prev, total);
+
+      saveState();
+      updateStats();
+
+      document.getElementById('xp-earned').textContent = xpGain;
+      if (correct === total) {
+        document.getElementById('result-mascot').textContent = '🏆';
+        document.getElementById('result-title').textContent = 'Perfect Lesson!';
+        document.getElementById('result-msg').textContent = 'You nailed every question. Legendary!';
+      } else if (correct >= total * 0.7) {
+        document.getElementById('result-mascot').textContent = '🎉';
+        document.getElementById('result-title').textContent = 'Lesson Complete!';
+        document.getElementById('result-msg').textContent = `You got ${correct}/${total} correct. Nice work!`;
+      } else {
+        document.getElementById('result-mascot').textContent = '💪';
+        document.getElementById('result-title').textContent = 'Keep Practicing!';
+        document.getElementById('result-msg').textContent = `You got ${correct}/${total}. Review and try again!`;
+      }
+
+      showScreen('results');
+      document.getElementById('lesson-progress').style.width = '100%';
+    }
+
+    function loseHeart() {
+      state.hearts = Math.max(0, state.hearts - 1);
+      updateStats();
+      saveState();
+      if (state.hearts <= 0) {
+        setTimeout(() => document.getElementById('no-hearts').classList.add('show'), 800);
+      }
+    }
+
+    function refillHearts() {
+      state.hearts = 5;
+      updateStats();
+      saveState();
+      document.getElementById('no-hearts').classList.remove('show');
+    }
+
+    function quitLesson() {
+      if (confirm('Quit this lesson? Progress in this session will be lost.')) {
+        showScreen('home');
+        renderUnits();
+      }
+    }
+
+    function backToHome() {
+      showScreen('home');
+      renderUnits();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Init
+    loadState();
+  </script>
+</body>
+</html>
